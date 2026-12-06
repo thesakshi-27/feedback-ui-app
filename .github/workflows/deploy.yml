@@ -21,7 +21,8 @@ jobs:
 
       - name: Verify AWS Account
         run: |
-          aws sts get-caller-identity
+    echo "Checking AWS account..."
+    aws sts get-caller-identity
 
       - name: Verify S3 Bucket
         run: |
