@@ -19,12 +19,31 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
+      - name: Verify AWS Account
+        run: |
+          aws sts get-caller-identity
+
+      - name: Verify S3 Bucket
+        run: |
+          echo "Checking S3 bucket: mybucket2"
+          aws s3api head-bucket --bucket mybucket2
+          echo "S3 bucket found successfully!"
+
+      - name: Check Frontend Folder
+        run: |
+          if [ ! -d "./frontend" ]; then
+            echo "ERROR: frontend folder not found!"
+            exit 1
+          fi
+          echo "Frontend folder found!"
+          ls -la ./frontend
+
       - name: Sync frontend to S3
         run: |
           aws s3 sync ./frontend s3://mybucket2 --delete
 
       - name: Invalidate CloudFront cache
-        if: env.CLOUDFRONT_DIST_ID != ''
+        if: ${{ secrets.CLOUDFRONT_DIST_ID != '' }}
         env:
           CLOUDFRONT_DIST_ID: ${{ secrets.CLOUDFRONT_DIST_ID }}
         run: |
