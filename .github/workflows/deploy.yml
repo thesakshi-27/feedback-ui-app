@@ -10,10 +10,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -21,7 +21,7 @@ jobs:
 
       - name: Sync frontend to S3
         run: |
-          aws s3 sync ./frontend s3://${{ secrets.S3_BUCKET }} --delete
+          aws s3 sync ./frontend s3://mybucket2 --delete
 
       - name: Invalidate CloudFront cache
         if: env.CLOUDFRONT_DIST_ID != ''
@@ -29,5 +29,5 @@ jobs:
           CLOUDFRONT_DIST_ID: ${{ secrets.CLOUDFRONT_DIST_ID }}
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id $CLOUDFRONT_DIST_ID \
+            --distribution-id "$CLOUDFRONT_DIST_ID" \
             --paths "/*"
